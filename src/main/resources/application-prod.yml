@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:weather_db}?useSSL=true&requireSSL=true
+    username: ${DB_USERNAME:prod_user}
+    password: ${DB_PASSWORD:prod_password}
+
+logging:
+  level:
+    com.example.weather: WARN
+  file:
+    name: /var/log/weather-monitor/application.log
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

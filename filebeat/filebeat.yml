@@ -1,0 +1,20 @@
+filebeat.inputs:
+  - type: log
+    enabled: true
+    paths:
+      - /var/log/weather-app/*.json
+    json.keys_under_root: true
+    json.add_error_key: true
+    json.message_key: message
+    tags: ["weather-app"]
+
+output.elasticsearch:
+  hosts: ["elasticsearch:9200"]
+  indices:
+    - index: "filebeat-weather-%{+yyyy.MM.dd}"
+
+setup.kibana:
+  host: "kibana:5601"
+
+logging:
+  level: info

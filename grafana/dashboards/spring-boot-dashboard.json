@@ -1,0 +1,634 @@
+{
+  "dashboard": {
+    "title": "Spring Boot Weather Monitor - Production Dashboard",
+    "description": "Complete monitoring dashboard for Spring Boot Weather Application",
+    "tags": ["spring-boot", "weather-app", "production", "java"],
+    "timezone": "browser",
+    "schemaVersion": 36,
+    "version": 1,
+    "refresh": "30s",
+    "panels": [
+      {
+        "title": "Application Health",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 3,
+          "x": 0,
+          "y": 0
+        },
+        "id": 1,
+        "targets": [
+          {
+            "expr": "spring_boot_health_status{application=\"weather-monitor\"}",
+            "legendFormat": "Health Status"
+          }
+        ],
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "justifyMode": "center",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": ["lastNotNull"],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"color": "red", "value": null},
+                {"color": "green", "value": 1}
+              ]
+            },
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [
+              {
+                "type": "value",
+                "options": {
+                  "1": {"text": "UP", "color": "green"},
+                  "0": {"text": "DOWN", "color": "red"}
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "title": "Uptime",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 3,
+          "x": 3,
+          "y": 0
+        },
+        "id": 2,
+        "targets": [
+          {
+            "expr": "process_uptime_seconds{application=\"weather-monitor\"}",
+            "legendFormat": "Uptime"
+          }
+        ],
+        "options": {
+          "reduceOptions": {
+            "calcs": ["lastNotNull"]
+          }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "decimals": 0
+          }
+        }
+      },
+      {
+        "title": "Active Threads",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 3,
+          "x": 6,
+          "y": 0
+        },
+        "id": 3,
+        "targets": [
+          {
+            "expr": "jvm_threads_live_threads{application=\"weather-monitor\"}",
+            "legendFormat": "Live Threads"
+          }
+        ],
+        "options": {
+          "reduceOptions": {
+            "calcs": ["lastNotNull"]
+          }
+        }
+      },
+      {
+        "title": "Memory Usage",
+        "type": "gauge",
+        "gridPos": {
+          "h": 4,
+          "w": 3,
+          "x": 9,
+          "y": 0
+        },
+        "id": 4,
+        "targets": [
+          {
+            "expr": "sum(jvm_memory_used_bytes{application=\"weather-monitor\", area=\"heap\"}) / sum(jvm_memory_max_bytes{application=\"weather-monitor\", area=\"heap\"}) * 100",
+            "legendFormat": "Heap Usage %"
+          }
+        ],
+        "options": {
+          "reduceOptions": {
+            "calcs": ["mean"]
+          }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "orange", "value": 70},
+                {"color": "red", "value": 85}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "title": "JVM Heap Memory",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 0,
+          "y": 4
+        },
+        "id": 5,
+        "targets": [
+          {
+            "expr": "jvm_memory_used_bytes{application=\"weather-monitor\", area=\"heap\"} / 1024 / 1024",
+            "legendFormat": "Heap Used (MB)"
+          },
+          {
+            "expr": "jvm_memory_committed_bytes{application=\"weather-monitor\", area=\"heap\"} / 1024 / 1024",
+            "legendFormat": "Heap Committed (MB)"
+          },
+          {
+            "expr": "jvm_memory_max_bytes{application=\"weather-monitor\", area=\"heap\"} / 1024 / 1024",
+            "legendFormat": "Heap Max (MB)"
+          }
+        ],
+        "options": {
+          "legend": {
+            "show": true
+          }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "MB"
+          }
+        }
+      },
+      {
+        "title": "JVM Non-Heap Memory",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 8,
+          "y": 4
+        },
+        "id": 6,
+        "targets": [
+          {
+            "expr": "jvm_memory_used_bytes{application=\"weather-monitor\", area=\"nonheap\"} / 1024 / 1024",
+            "legendFormat": "Non-Heap Used (MB)"
+          },
+          {
+            "expr": "jvm_memory_committed_bytes{application=\"weather-monitor\", area=\"nonheap\"} / 1024 / 1024",
+            "legendFormat": "Non-Heap Committed (MB)"
+          }
+        ],
+        "options": {
+          "legend": {
+            "show": true
+          }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "MB"
+          }
+        }
+      },
+      {
+        "title": "GC Activity",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 0,
+          "y": 12
+        },
+        "id": 7,
+        "targets": [
+          {
+            "expr": "rate(jvm_gc_pause_seconds_count{application=\"weather-monitor\"}[1m])",
+            "legendFormat": "GC Pause Count"
+          },
+          {
+            "expr": "rate(jvm_gc_pause_seconds_sum{application=\"weather-monitor\"}[1m])",
+            "legendFormat": "GC Pause Time (s)"
+          }
+        ],
+        "options": {
+          "legend": {
+            "show": true
+          }
+        }
+      },
+      {
+        "title": "Weather API Request Rate",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 8,
+          "y": 12
+        },
+        "id": 8,
+        "targets": [
+          {
+            "expr": "rate(weather_requests_total{application=\"weather-monitor\"}[5m])",
+            "legendFormat": "Requests/sec"
+          }
+        ],
+        "options": {
+          "legend": {
+            "show": true
+          }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps"
+          }
+        }
+      },
+      {
+        "title": "Weather API Error Rate",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 0,
+          "y": 20
+        },
+        "id": 9,
+        "targets": [
+          {
+            "expr": "rate(weather_errors_total{application=\"weather-monitor\"}[5m])",
+            "legendFormat": "Errors/sec"
+          }
+        ],
+        "options": {
+          "legend": {
+            "show": true
+          }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps",
+            "color": {
+              "mode": "palette-classic"
+            }
+          }
+        }
+      },
+      {
+        "title": "API Response Time Percentiles",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 8,
+          "y": 20
+        },
+        "id": 10,
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.5, sum(rate(weather_api_duration_seconds_bucket[5m])) by (le))",
+            "legendFormat": "p50"
+          },
+          {
+            "expr": "histogram_quantile(0.95, sum(rate(weather_api_duration_seconds_bucket[5m])) by (le))",
+            "legendFormat": "p95"
+          },
+          {
+            "expr": "histogram_quantile(0.99, sum(rate(weather_api_duration_seconds_bucket[5m])) by (le))",
+            "legendFormat": "p99"
+          }
+        ],
+        "options": {
+          "legend": {
+            "show": true
+          }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s"
+          }
+        }
+      },
+      {
+        "title": "CPU Usage",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 0,
+          "y": 28
+        },
+        "id": 11,
+        "targets": [
+          {
+            "expr": "system_cpu_usage{application=\"weather-monitor\"} * 100",
+            "legendFormat": "System CPU"
+          },
+          {
+            "expr": "process_cpu_usage{application=\"weather-monitor\"} * 100",
+            "legendFormat": "Process CPU"
+          }
+        ],
+        "options": {
+          "legend": {
+            "show": true
+          }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent"
+          }
+        }
+      },
+      {
+        "title": "Temperature Distribution",
+        "type": "heatmap",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 8,
+          "y": 28
+        },
+        "id": 12,
+        "targets": [
+          {
+            "expr": "weather_temperature_count",
+            "format": "heatmap"
+          }
+        ],
+        "options": {
+          "calculate": false,
+          "yAxis": {
+            "unit": "celsius"
+          }
+        }
+      },
+      {
+        "title": "Top Cities by Requests",
+        "type": "table",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 0,
+          "y": 36
+        },
+        "id": 13,
+        "targets": [
+          {
+            "expr": "topk(10, sum(weather_requests_total) by (city))",
+            "format": "table",
+            "instant": true
+          }
+        ],
+        "options": {
+          "showHeader": true
+        }
+      },
+      {
+        "title": "Database Connection Pool",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 8,
+          "y": 36
+        },
+        "id": 14,
+        "targets": [
+          {
+            "expr": "hikaricp_active_connections{application=\"weather-monitor\"}",
+            "legendFormat": "Active"
+          },
+          {
+            "expr": "hikaricp_idle_connections{application=\"weather-monitor\"}",
+            "legendFormat": "Idle"
+          },
+          {
+            "expr": "hikaricp_max_connections{application=\"weather-monitor\"}",
+            "legendFormat": "Max"
+          },
+          {
+            "expr": "hikaricp_pending_threads{application=\"weather-monitor\"}",
+            "legendFormat": "Pending"
+          }
+        ],
+        "options": {
+          "legend": {
+            "show": true
+          }
+        }
+      },
+      {
+        "title": "Weather Data by City",
+        "type": "piechart",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 0,
+          "y": 44
+        },
+        "id": 15,
+        "targets": [
+          {
+            "expr": "sum(weather_requests_total) by (city)",
+            "format": "table",
+            "instant": true
+          }
+        ],
+        "options": {
+          "pieType": "pie",
+          "displayLabels": ["percent", "name"],
+          "legend": {
+            "displayMode": "table",
+            "placement": "right"
+          }
+        }
+      },
+      {
+        "title": "API Health Check",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 8,
+          "x": 8,
+          "y": 44
+        },
+        "id": 16,
+        "targets": [
+          {
+            "expr": "weather_api_up{application=\"weather-monitor\"}",
+            "legendFormat": "API Status"
+          }
+        ],
+        "options": {
+          "colorMode": "background"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {
+                "type": "value",
+                "options": {
+                  "1": {"text": "HEALTHY", "color": "green"},
+                  "0": {"text": "UNHEALTHY", "color": "red"}
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "title": "Log Error Rate",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 0,
+          "y": 52
+        },
+        "id": 17,
+        "targets": [
+          {
+            "expr": "sum(rate(logback_events_total{level=\"error\"}[5m]))",
+            "legendFormat": "Errors/sec"
+          },
+          {
+            "expr": "sum(rate(logback_events_total{level=\"warn\"}[5m]))",
+            "legendFormat": "Warnings/sec"
+          }
+        ],
+        "options": {
+          "legend": {
+            "show": true
+          }
+        }
+      },
+      {
+        "title": "File Descriptors",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 8,
+          "x": 8,
+          "y": 52
+        },
+        "id": 18,
+        "targets": [
+          {
+            "expr": "process_files_open{application=\"weather-monitor\"}",
+            "legendFormat": "Open Files"
+          },
+          {
+            "expr": "process_files_max{application=\"weather-monitor\"}",
+            "legendFormat": "Max Files"
+          }
+        ],
+        "options": {
+          "legend": {
+            "show": true
+          }
+        }
+      }
+    ],
+    "rows": [],
+    "templating": {
+      "list": [
+        {
+          "name": "application",
+          "type": "query",
+          "query": "label_values(application)",
+          "current": {
+            "text": "weather-monitor",
+            "value": "weather-monitor"
+          },
+          "label": "Application",
+          "refresh": 1
+        },
+        {
+          "name": "city",
+          "type": "query",
+          "query": "label_values(weather_requests_total, city)",
+          "current": {
+            "text": "All",
+            "value": ".*"
+          },
+          "label": "City",
+          "refresh": 2
+        },
+        {
+          "name": "interval",
+          "type": "interval",
+          "options": ["30s", "1m", "5m", "15m", "30m", "1h", "6h", "12h", "24h"],
+          "current": {
+            "text": "1m",
+            "value": "1m"
+          },
+          "label": "Interval"
+        }
+      ]
+    },
+    "annotations": {
+      "list": [
+        {
+          "name": "Deployments",
+          "type": "events",
+          "datasource": "Elasticsearch",
+          "expr": "kubernetes.annotations.\"deployment.kubernetes.io/revision\"",
+          "iconColor": "rgba(255, 96, 96, 1)",
+          "enable": true
+        },
+        {
+          "name": "Errors",
+          "type": "events",
+          "datasource": "Elasticsearch",
+          "expr": "level:ERROR",
+          "iconColor": "rgba(255, 0, 0, 1)",
+          "enable": true
+        }
+      ]
+    },
+    "links": [
+      {
+        "title": "Kibana Logs",
+        "url": "http://localhost:5601",
+        "type": "link"
+      },
+      {
+        "title": "Prometheus",
+        "url": "http://localhost:9090",
+        "type": "link"
+      },
+      {
+        "title": "Swagger API",
+        "url": "http://localhost:55585/swagger-ui.html",
+        "type": "link"
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    }
+  }
+}
